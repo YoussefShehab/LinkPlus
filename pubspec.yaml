@@ -1,0 +1,32 @@
+name: linkplus
+description: >
+  A Flutter plugin for handling deep links on Android and iOS. 
+  Supports both custom URL schemes and universal links for seamless cross-platform navigation.
+
+version: 0.0.3
+
+repository: https://github.com/YoussefShehab/LinkPlus
+issue_tracker: https://github.com/YoussefShehab/LinkPlus/issues
+homepage: https://github.com/YoussefShehab/LinkPlus
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.3.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.linkplus.linkplus
+        pluginClass: LinkPlusPlugin
+      ios:
+        pluginClass: LinkPlusPlugin
