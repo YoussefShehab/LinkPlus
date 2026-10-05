@@ -6,7 +6,7 @@ public class LinkPlus {
   private init() {}
 }
 
-public final class LinkPlusPlugin: NSObject, FlutterPlugin {
+public final class LinkPlusPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
   private var methodChannel: FlutterMethodChannel?
 
   private var initialLink: String?
@@ -19,7 +19,10 @@ public final class LinkPlusPlugin: NSObject, FlutterPlugin {
     instance.methodChannel = methodChannel
 
     registrar.addMethodCallDelegate(instance, channel: methodChannel)
+    // Apps on the AppDelegate lifecycle.
     registrar.addApplicationDelegate(instance)
+    // Apps on the UIScene lifecycle, where AppDelegate link callbacks are not called.
+    registrar.addSceneDelegate(instance)
   }
 
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -50,6 +53,29 @@ public final class LinkPlusPlugin: NSObject, FlutterPlugin {
     if let url = userActivity.webpageURL {
       handleLink(url: url)
     }
+    return true
+  }
+
+  // Universal link that launched the app.
+  public func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions?
+  ) -> Bool {
+    for activity in connectionOptions?.userActivities ?? []
+    where activity.activityType == NSUserActivityTypeBrowsingWeb {
+      if let url = activity.webpageURL {
+        handleLink(url: url)
+      }
+    }
+    // Returning true would hide the launch options from other plugins.
+    return false
+  }
+
+  // Universal link opened while the app is running.
+  public func scene(_ scene: UIScene, continue userActivity: NSUserActivity) -> Bool {
+    guard let url = userActivity.webpageURL else { return false }
+    handleLink(url: url)
     return true
   }
 
